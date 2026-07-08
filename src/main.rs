@@ -44,7 +44,6 @@ enum Command {
             let key_generate_for_generate = SigningKey::generate(&mut generator_random_in_generate);
             let convert_keys_to_bytes = key_generate_for_generate.to_bytes();
 
-            println!("Key that is Generate is {:?}", convert_keys_to_bytes);
 
             let key_path = format!("keys/{}", name);
 
@@ -54,7 +53,7 @@ enum Command {
 
         Command::List => {
     
-            // Display all files in the current folder
+            // Display all files in the current folder 
             for entry in fs::read_dir("keys").expect("Error oppening and reading the Folder") {
                 let files = entry.expect("Illegible entry");
                 println!("{:?}", files.file_name());
