@@ -2,6 +2,7 @@ use std::env;
 use rand::rngs::OsRng;
 use ed25519_dalek::SigningKey;
 use ed25519_dalek::{Signature, Signer};
+use std::fs;
 
 
 enum Command {
@@ -15,16 +16,17 @@ enum Command {
 
 
     let action = &args[1];
+    let action_lowercase = action.to_lowercase();
 
 
     // verification of the written action and storage in enum
-    let ordre= match action.as_str() {
-        "Generate" => {
+    let ordre= match action_lowercase.as_str() {
+        "generate" => {
             let key_name_for_generate= &args[2];
             Command::Generate(key_name_for_generate.clone())
         }
-        "List" => Command::List,
-        "Sign" => {
+        "list" => Command::List,
+        "sign" => {
             let key_name_for_sign = &args[2];
             let secret = &args[3];
             Command::Sign(key_name_for_sign.clone(), secret.clone())
@@ -36,14 +38,31 @@ enum Command {
     match &ordre {
 
         Command::Generate(name) => {
+
             // take a generator and generate a random keys
             let mut generator_random_in_generate = OsRng;
-            let key_generate_for_generate = SigningKey::generate(&mut generator_random_in_generate);   
+            let key_generate_for_generate = SigningKey::generate(&mut generator_random_in_generate);
+            let convert_keys_to_bytes = key_generate_for_generate.to_bytes();
 
-            println!("Key that is Generate is {:?}", key_generate_for_generate);
+            println!("Key that is Generate is {:?}", convert_keys_to_bytes);
+
+            let key_path = format!("keys/{}", name);
+
+            // create a file for the keys
+            std::fs::write(key_path, convert_keys_to_bytes);
         }
 
-        Command::List => println!("Listing of keys"),
+        Command::List => {
+    
+            // Display all files in the current folder
+            for entry in fs::read_dir("keys").expect("Error oppening and reading the Folder") {
+                let files = entry.expect("Illegible entry");
+                println!("{:?}", files.file_name());
+                }
+                
+        }
+        
+        
 
         Command::Sign(name, msg) => {
             let mut generator_random_in_sign = OsRng;
