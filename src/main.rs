@@ -64,8 +64,11 @@ enum Command {
         
 
         Command::Sign(name, msg) => {
-            let mut generator_random_in_sign = OsRng;
-            let key_generate_for_sign =  SigningKey::generate(&mut generator_random_in_sign);
+            let key_path = format!("keys/{}", name);
+
+            let bytes_read = std::fs::read(key_path).expect("Key not Found");
+            let convert_bytes_to_32: [u8; 32] = bytes_read.try_into().expect("The Key is not 32 bytes long");
+            let key_generate_for_sign = SigningKey::from_bytes(&convert_bytes_to_32);
             
             let signature: Signature = key_generate_for_sign.sign(msg.as_bytes());
             println!("the signature is {:?}", signature);
