@@ -66,6 +66,7 @@ enum Command {
         Command::Sign(name, msg) => {
             let key_path = format!("keys/{}", name);
 
+            // create key from key_path and convert in 32 bytes
             let bytes_read = std::fs::read(key_path).expect("Key not Found");
             let convert_bytes_to_32: [u8; 32] = bytes_read.try_into().expect("The Key is not 32 bytes long");
             let key_generate_for_sign = SigningKey::from_bytes(&convert_bytes_to_32);
